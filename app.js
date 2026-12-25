@@ -1,5 +1,11 @@
 const $ = (id) => document.getElementById(id);
 
+// Load words added with add-word.js. Fails quietly (e.g. when opened from file://).
+fetch("custom-words.json")
+  .then((r) => (r.ok ? r.json() : {}))
+  .then(addCustomWords)
+  .catch(() => {});
+
 function run() {
   const text = $("input").value.trim();
   $("output").textContent = text

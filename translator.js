@@ -105,6 +105,16 @@ const STYLES = {
   },
 };
 
+// Merge user-added words ({ style: { english: slang } }) from custom-words.json.
+function addCustomWords(custom) {
+  for (const [style, words] of Object.entries(custom || {})) {
+    if (!STYLES[style]) continue;
+    for (const [en, slang] of Object.entries(words)) {
+      if (typeof slang === "string") STYLES[style].words[en.toLowerCase()] = slang;
+    }
+  }
+}
+
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
 function matchCase(src, out) {
@@ -139,4 +149,4 @@ function translate(text, styleKey) {
   return `${open} ${first}${needsStop} ${close}`;
 }
 
-if (typeof module !== "undefined") module.exports = { translate, STYLES };
+if (typeof module !== "undefined") module.exports = { translate, STYLES, addCustomWords };
