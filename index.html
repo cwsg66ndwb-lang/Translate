@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generation Translator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Generation Translator</h1>
+    <p class="sub">Type something in English. We'll make it weird.</p>
+
+    <label for="input">Your phrase</label>
+    <textarea id="input" rows="3" placeholder="Hello friend, that was a great party and I am very tired."></textarea>
+
+    <label for="style">Translate into</label>
+    <select id="style">
+      <option value="oldEnglish">Old English</option>
+      <option value="victorian">Victorian</option>
+      <option value="boomer">Boomer</option>
+      <option value="genx">Gen X</option>
+      <option value="millennial">Millennial</option>
+      <option value="genz" selected>Gen Z</option>
+      <option value="genalpha">Gen Alpha</option>
+    </select>
+
+    <div class="buttons">
+      <button id="go">Translate</button>
+      <button id="reroll" class="secondary" title="Same input, different flavor">Re-roll</button>
+      <button id="copy" class="secondary">Copy</button>
+    </div>
+
+    <div id="output" aria-live="polite">Your translation shows up here.</div>
+    <p class="foot">For entertainment only. No generation was harmed.</p>
+  </main>
+  <script src="translator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
