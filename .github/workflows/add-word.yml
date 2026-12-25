@@ -1,0 +1,63 @@
+name: Add word
+
+on:
+  workflow_dispatch:
+    inputs:
+      style:
+        description: Style to add the word to
+        type: choice
+        required: true
+        options: [oldEnglish, victorian, boomer, genx, millennial, genz, genalpha]
+      english:
+        description: English word or phrase to replace
+        required: true
+      slang:
+        description: Slang term (must exist on Urban Dictionary)
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Inputs are passed through env vars, never interpolated into the shell script.
+      - name: Check Urban Dictionary and add word
+        env:
+          STYLE: ${{ inputs.style }}
+          ENGLISH: ${{ inputs.english }}
+          SLANG: ${{ inputs.slang }}
+        run: node add-word.js "$STYLE" "$ENGLISH" "$SLANG" --yes | tee result.txt
+
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STYLE: ${{ inputs.style }}
+          ENGLISH: ${{ inputs.english }}
+          SLANG: ${{ inputs.slang }}
+        run: |
+          branch="add-word-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add custom-words.json
+          git commit -m "Add $STYLE word: $ENGLISH -> $SLANG"
+          git push origin "$branch"
+          {
+            echo "Adds \`$ENGLISH\` -> \`$SLANG\` to \`$STYLE\`."
+            echo
+            echo '```'
+            cat result.txt
+            echo '```'
+            echo
+            echo "Urban Dictionary content is user-submitted. Review before merging."
+          } > body.md
+          gh pr create --base "${{ github.event.repository.default_branch }}" \
+            --head "$branch" --title "Add $STYLE word: $SLANG" --body-file body.md
